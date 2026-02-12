@@ -1,0 +1,611 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>For My Valentine</title>
+    <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=VT323&display=swap" rel="stylesheet">
+    <style>
+        /* --- RETRO THEME VARIABLES --- */
+        :root {
+            --bg-dark: #2c0e37;
+            --win-bg: #e0e0e0;
+            --win-header: linear-gradient(90deg, #ff91a4, #ff5e78);
+            --win-border-light: #ffffff;
+            --win-border-dark: #404040;
+            --text-main: #000000;
+            --accent-pink: #ff91a4;
+            --folder-yellow: #ffdf85;
+        }
+
+        body {
+            margin: 0;
+            padding: 0;
+            font-family: 'VT323', monospace;
+            background-color: var(--bg-dark);
+            /* Ensure your background gif is in the right folder */
+            background-image: url('Images/background.gif'); 
+            background-size: cover;
+            background-position: center;
+            height: 100vh;
+            overflow: hidden;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            cursor: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='40' height='48' viewport='0 0 100 100' style='fill:black;font-size:24px;'><text y='50%'>👆</text></svg>") 16 0, auto; /* Custom Cursor */
+        }
+
+        /* --- CRT SCANLINE OVERLAY --- */
+        body::after {
+            content: "";
+            position: absolute;
+            top: 0; left: 0; width: 100vw; height: 100vh;
+            background: linear-gradient(rgba(18, 16, 16, 0) 50%, rgba(0, 0, 0, 0.1) 50%), linear-gradient(90deg, rgba(255, 0, 0, 0.06), rgba(0, 255, 0, 0.02), rgba(0, 0, 255, 0.06));
+            background-size: 100% 2px, 3px 100%;
+            pointer-events: none;
+            z-index: 999;
+        }
+
+        /* --- SCREEN MANAGEMENT --- */
+        .screen {
+            display: none;
+            width: 100%;
+            height: 100%;
+            justify-content: center;
+            align-items: center;
+            position: absolute;
+            top: 0;
+            left: 0;
+            z-index: 10;
+        }
+
+        .screen.active {
+            display: flex;
+        }
+
+        /* --- RETRO WINDOW STYLE --- */
+        .window {
+            background: var(--win-bg);
+            width: 90%;
+            max-width: 800px;
+            max-height: 85vh;
+            border: 3px solid;
+            border-color: var(--win-border-light) var(--win-border-dark) var(--win-border-dark) var(--win-border-light);
+            box-shadow: 5px 5px 15px rgba(0,0,0,0.5);
+            display: flex;
+            flex-direction: column;
+            animation: popUp 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+
+        @keyframes popUp {
+            from { transform: scale(0.8); opacity: 0; }
+            to { transform: scale(1); opacity: 1; }
+        }
+
+        .title-bar {
+            background: var(--win-header);
+            padding: 5px 10px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 2px solid #808080;
+        }
+
+        .title-bar-text {
+            color: white;
+            font-family: 'Press Start 2P', cursive;
+            font-size: 12px;
+            text-shadow: 2px 2px #000;
+        }
+
+        .title-btn {
+            width: 20px;
+            height: 20px;
+            background: #c0c0c0;
+            border: 2px solid;
+            border-color: #fff #000 #000 #fff;
+            font-family: monospace;
+            font-weight: bold;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+        }
+
+        .window-content {
+            padding: 20px;
+            overflow-y: auto;
+            color: black;
+            font-size: 20px;
+            /* Custom Scrollbar Styling */
+            scrollbar-width: thin;
+            scrollbar-color: var(--accent-pink) #f0f0f0;
+        }
+
+        /* --- LANDING PAGE --- */
+        #landing-page .content {
+            text-align: center;
+            color: white;
+            text-shadow: 4px 4px 0px #000;
+        }
+        
+        h1 {
+            font-family: 'Press Start 2P', cursive;
+            line-height: 1.5;
+            font-size: 30px;
+            margin-bottom: 10px;
+            color: #fff;
+        }
+
+        .heart-icon {
+            display: inline-block;
+            color: #ff4d6d;
+            animation: beat 0.8s infinite;
+        }
+        @keyframes beat { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.3); } }
+
+        /* --- RETRO BUTTONS --- */
+        .btn {
+            font-family: 'Press Start 2P', cursive;
+            font-size: 14px;
+            padding: 15px 25px;
+            background: #c0c0c0;
+            border: 3px solid;
+            border-color: #fff #000 #000 #fff;
+            color: black;
+            cursor: pointer;
+            box-shadow: 3px 3px 0px rgba(0,0,0,0.5);
+            transition: transform 0.1s;
+            text-transform: uppercase;
+        }
+        .btn:active {
+            border-color: #000 #fff #fff #000;
+            transform: translate(2px, 2px);
+            box-shadow: none;
+        }
+        .btn-pink {
+            background: var(--accent-pink);
+            color: white;
+            text-shadow: 2px 2px 0px #000;
+        }
+
+        /* --- DESKTOP ICONS --- */
+        .grid-container {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 30px;
+            justify-items: center;
+            padding: 20px;
+        }
+
+        .folder {
+            text-align: center;
+            cursor: pointer;
+            transition: transform 0.2s;
+        }
+        .folder:hover { transform: translateY(-5px); }
+
+        .folder-icon {
+            width: 70px;
+            height: 60px;
+            background: var(--folder-yellow);
+            border: 2px solid #000;
+            border-radius: 0 4px 4px 4px;
+            position: relative;
+            box-shadow: 4px 4px 0px rgba(0,0,0,0.2);
+            margin: 0 auto 10px auto;
+        }
+        .folder-icon::before {
+            content: '';
+            position: absolute;
+            top: -12px; left: 0;
+            width: 30px; height: 12px;
+            background: var(--folder-yellow);
+            border: 2px solid #000;
+            border-bottom: none;
+            border-radius: 4px 4px 0 0;
+        }
+        .folder-text {
+            font-family: 'Press Start 2P';
+            font-size: 12px;
+            background: white;
+            padding: 4px;
+            border: 1px dashed black;
+        }
+
+        /* --- PHOTO GRID (POLAROID STYLE) --- */
+        .photo-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 25px;
+            padding: 10px;
+        }
+        .photo-frame {
+            background: white;
+            padding: 10px 10px 30px 10px; /* Big bottom padding for polaroid look */
+            box-shadow: 3px 3px 8px rgba(0,0,0,0.3);
+            transform: rotate(var(--rotation));
+            transition: all 0.3s ease;
+            border: 1px solid #ccc;
+        }
+        .photo-frame:hover {
+            transform: scale(1.1) rotate(0deg) !important;
+            z-index: 50;
+            box-shadow: 10px 10px 20px rgba(0,0,0,0.4);
+        }
+        .photo-frame img {
+            width: 100%;
+            height: 200px;
+            object-fit: cover;
+            border: 1px solid #eee;
+            image-rendering: pixelated; /* Retro vibe */
+        }
+
+        /* --- MUSIC PLAYER --- */
+        .music-player-ui {
+            background: #222;
+            padding: 20px;
+            border: 4px inset #888;
+            border-radius: 5px;
+            text-align: center;
+        }
+        .retro-video {
+            width: 100%;
+            max-width: 400px;
+            border: 2px solid #fff;
+        }
+        .song-lyrics {
+            background: #fff;
+            border: 2px inset #ccc;
+            padding: 15px;
+            margin-top: 15px;
+            font-style: italic;
+            font-family: 'Times New Roman', serif;
+            font-size: 18px;
+            line-height: 1.4;
+        }
+
+        /* --- LETTER --- */
+        .letter-paper {
+            background: #fffdf0; /* Paper color */
+            padding: 30px;
+            border: 1px solid #ccc;
+            box-shadow: inset 0 0 20px rgba(0,0,0,0.05);
+            font-family: 'Courier New', monospace; /* Typewriter font */
+            line-height: 1.8;
+            font-size: 18px;
+        }
+
+        /* --- NOTES --- */
+        .notes-icons {
+            display: flex;
+            justify-content: center;
+            gap: 40px;
+            margin: 30px 0;
+        }
+        .note-icon {
+            font-size: 60px;
+            cursor: pointer;
+            transition: transform 0.2s;
+            filter: drop-shadow(4px 4px 0px rgba(0,0,0,0.2));
+        }
+        .note-icon:hover { transform: translateY(-10px) scale(1.1); }
+        .note-display {
+            background: var(--folder-yellow);
+            border: 2px solid black;
+            padding: 15px;
+            min-height: 60px;
+            font-size: 22px;
+            text-align: center;
+            box-shadow: 4px 4px 0px rgba(0,0,0,1);
+        }
+
+        /* --- FINAL SURPRISE --- */
+        .valentine-container {
+            text-align: center;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            height: 100%;
+        }
+        .valentine-gif {
+            width: 180px;
+            height: 180px;
+            border: 4px solid #fff;
+            box-shadow: 5px 5px 0px var(--accent-pink);
+            margin-bottom: 20px;
+            object-fit: cover;
+        }
+        .button-container {
+            display: flex;
+            gap: 20px;
+            justify-content: center;
+            flex-wrap: wrap; /* Allows wrapping if buttons get huge */
+            align-items: center;
+        }
+        .yes-btn { background-color: #98fb98; }
+        .no-btn { background-color: #ff6b6b; }
+
+    </style>
+</head>
+<body>
+
+    <div id="landing-page" class="screen active">
+        <div class="content">
+            <h1>FOR MY VALENTINE,<br>ALWAYS <span class="heart-icon">♥</span></h1>
+            <p style="font-size: 24px; margin-bottom: 40px; font-family: 'VT323';">Open gently. It's meant for you.</p>
+            <button class="btn btn-pink" onclick="goToScreen('menu-page')">START GAME</button>
+        </div>
+    </div>
+
+    <div id="menu-page" class="screen">
+        <div class="window">
+            <div class="title-bar">
+                <div class="title-bar-text">C:\Users\Gerald\My_Heart.exe</div>
+                <div class="title-btn">X</div>
+            </div>
+            <div class="window-content">
+                <h2 style="text-align: center; font-family: 'Press Start 2P'; font-size: 16px; margin-bottom: 30px;">Select a Surprise File:</h2>
+                
+                <div class="grid-container">
+                    <div class="folder" onclick="goToScreen('photos-page')">
+                        <div class="folder-icon"></div>
+                        <div class="folder-text">Our_Photos</div>
+                    </div>
+                    <div class="folder" onclick="goToScreen('music-page')">
+                        <div class="folder-icon"></div>
+                        <div class="folder-text">Playlist</div>
+                    </div>
+                    <div class="folder" onclick="goToScreen('letter-page')">
+                        <div class="folder-icon"></div>
+                        <div class="folder-text">Love_Letter</div>
+                    </div>
+                    <div class="folder" onclick="goToScreen('notes-page')">
+                        <div class="folder-icon"></div>
+                        <div class="folder-text">Compliments</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div id="photos-page" class="screen">
+        <div class="window">
+            <div class="title-bar">
+                <div class="title-bar-text">Photo Gallery Viewer</div>
+                <div class="title-btn" onclick="goToScreen('menu-page')">X</div>
+            </div>
+            <div class="window-content">
+                <div class="photo-grid">
+                    <div class="photo-frame" style="--rotation: -5deg;"><img src="Images/image1.JPG" alt="Us"></div>
+                    <div class="photo-frame" style="--rotation: 3deg;"><img src="Images/image2.jpg" alt="Us"></div>
+                    <div class="photo-frame" style="--rotation: -2deg;"><img src="Images/image3.jpg" alt="Us"></div>
+                    <div class="photo-frame" style="--rotation: 5deg;"><img src="Images/image4.jpg" alt="Us"></div>
+                    <div class="photo-frame" style="--rotation: -3deg;"><img src="Images/image5.jpg" alt="Us"></div>
+                    <div class="photo-frame" style="--rotation: 2deg;"><img src="Images/image6.jpg" alt="Us"></div>
+                </div>
+                <p style="text-align: center; margin-top: 20px; font-family: 'Press Start 2P'; font-size: 12px;">These still make me smile.</p>
+                <div style="text-align: center; margin-top: 20px;">
+                    <button class="btn" onclick="goToScreen('menu-page')">Back to Desktop</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div id="music-page" class="screen">
+        <div class="window">
+            <div class="title-bar">
+                <div class="title-bar-text">WinAmp Player - [Now Playing]</div>
+                <div class="title-btn" onclick="goToScreen('menu-page')">X</div>
+            </div>
+            <div class="window-content">
+                <div class="music-player-ui">
+                    <video class="retro-video" controls>
+                        <source src="Images/song.mp4" type="video/mp4">
+                        Your browser does not support the video tag.
+                    </video>
+                </div>
+
+                <div class="song-lyrics">
+                    "Bawat Piyesa - Munimuni, this song is dedicated to you, dahil ikaw yung tao na handa akong 
+                    samahan, hintayin, at mahalin nang walang pag-aalinlangan. Handa akong yakapin ang bawat 
+                    piyesa ng pagkatao mo—sira man o buo—dahil sa’yo ko lang naramdaman na nakauwi na ako."
+                </div>
+                
+                <div style="text-align: center; margin-top: 20px;">
+                    <button class="btn" onclick="goToScreen('menu-page')">Back</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div id="letter-page" class="screen">
+        <div class="window">
+            <div class="title-bar">
+                <div class="title-bar-text">Notepad - letter.txt</div>
+                <div class="title-btn" onclick="goToScreen('menu-page')">X</div>
+            </div>
+            <div class="window-content">
+                <div class="letter-paper">
+                    <p><strong>Dear My Jellema,</strong></p>
+                    <p>
+                        I want to pause time for a moment and just tell you everything I feel. 
+                        Knowing you has been the greatest adventure of my life.
+                    </p>
+                    <p>
+                        Happy Valentine's Day po! Sana habang binabasa mo 'tong message ko is nakangiti ka. 
+                        Ayaw kong nakikita kang nakasimangot, malungkot, at umiiyak. Pero kung dumating man 
+                        yung mga araw na mabigat ang mundo, gusto ko tandaan mo na nandito lang ako palagi. 
+                        Handa akong damayan ka, pasayahin ka, at samahan ka sa lahat ng bagay.
+                    </p>
+                    <p>
+                        Sobrang thankful ako na dumating ka sa buhay ko. Thank you sa pag-intindi, sa 
+                        pag-aalaga, at sa pagmamahal mo na hindi nakakasawa. You make even the ordinary 
+                        days special just by being you. Gusto kong malaman mo na mahal na mahal kita, 
+                        at araw-araw kitang pipiliin. Kahit anong mangyari, sa’yo at sa’yo lang ako.
+                    </p>
+                    <br>
+                    <p>Forever yours,<br>Gerald</p>
+                </div>
+                <div style="text-align: center; margin-top: 20px;">
+                    <button class="btn" onclick="goToScreen('menu-page')">Close File</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div id="notes-page" class="screen">
+        <div class="window">
+            <div class="title-bar">
+                <div class="title-bar-text">Reminders.exe</div>
+                <div class="title-btn" onclick="goToScreen('menu-page')">X</div>
+            </div>
+            <div class="window-content" style="text-align: center;">
+                <h2 style="font-family: 'Press Start 2P'; font-size: 14px;">Little Notes of Love</h2>
+                
+                <div class="notes-icons">
+                    <div class="note-icon" onclick="showNote('You are braver than you know! ✨')">☁️</div>
+                    <div class="note-icon" onclick="showNote('I love your smile more than anything. 💖')">🧸</div>
+                    <div class="note-icon" onclick="showNote('Thank you for being my home. 🏡')">💌</div>
+                </div>
+                
+                <div class="note-display" id="note-text">
+                    [ Click an icon above ]
+                </div>
+                
+                <div style="margin-top: 50px;">
+                    <p>Wait... I have one last question...</p>
+                    <button class="btn btn-pink" onclick="goToScreen('final-surprise')">CLICK ME PLS!</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div id="final-surprise" class="screen">
+        <div class="window" style="max-width: 500px;">
+            <div class="title-bar">
+                <div class="title-bar-text">IMPORTANT QUESTION!!!</div>
+                <div class="title-btn">?</div>
+            </div>
+            <div class="window-content">
+                <div class="valentine-container">
+                    <img src="Images/cat8.jpg" alt="Cute Cat" class="valentine-gif">
+                    
+                    <h2 id="valentine-question" style="font-family: 'Press Start 2P'; font-size: 16px; line-height: 1.5;">Will you be my Valentine?</h2>
+                    
+                    <div class="button-container">
+                        <button class="btn yes-btn" onclick="finishSurprise()">Yes 💖</button>
+                        <button class="btn no-btn" id="no-btn" onclick="handleNoClick()">No</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div id="success-page" class="screen">
+        <div class="window" style="text-align: center;">
+            <div class="title-bar">
+                <div class="title-bar-text">Success!</div>
+                <div class="title-btn">X</div>
+            </div>
+            <div class="window-content">
+                <img src="Images/bear-kiss-bear-kisses.gif" alt="Bears Kissing" class="valentine-gif" style="width: 200px; height: 200px; border: none; box-shadow: none;">
+                
+                <h1 style="color: #ff4d6d; font-size: 24px; text-shadow: 2px 2px #ccc;">Knew you would say yes! ❤️</h1>
+                
+                <p style="font-size: 22px; margin-top: 10px;">
+                    Happy Valentine's Day, My Jellema! 
+                    <br>I love you so much!
+                </p>
+                
+                <button class="btn" onclick="location.reload()">Replay ↺</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // --- JAVASCRIPT LOGIC ---
+        
+        function goToScreen(screenId) {
+            // Hide all screens
+            const screens = document.querySelectorAll('.screen');
+            screens.forEach(s => s.classList.remove('active'));
+            
+            // Show target screen
+            document.getElementById(screenId).classList.add('active');
+        }
+
+        function showNote(text) {
+            document.getElementById('note-text').innerText = text;
+        }
+
+        // --- VALENTINE LOGIC ---
+        
+        let noClickCount = 0;
+        // Make sure these images exist in your Images folder!
+        const gifSequence = [
+        "Images/cat0.jpg",
+        "Images/cat1.jpg",
+        "Images/cat2.jpg",
+        "Images/cat3.jpg",
+        "Images/cat4.jpg",
+        "Images/cat5.jpg",
+        "Images/cat6.jpg",
+        "Images/cat7.jpg"
+        ];
+
+        
+        const noPhrases = [
+            "No", 
+            "Are you sure?", 
+            "Really sure??", 
+            "Pookie please...", 
+            "Think again!", 
+            "Last chance!", 
+            "I'm gonna cry...", 
+            "You're breaking my heart ;(", 
+            "Is that your final answer?", 
+            "You can't do this to me!",
+            "Change of heart?"
+        ];
+
+         function handleNoClick() {
+            noClickCount++;
+            
+            // --- NEW CODE: CHANGE THE IMAGE ---
+            // Find the image element
+            const valentineImage = document.querySelector('.valentine-gif');
+            
+            // Figure out which index in the array to use. 
+            // Math.min ensures we don't go past the end of the list if she keeps clicking.
+            const gifIndex = Math.min(noClickCount, gifSequence.length - 1);
+            
+            // Change the source of the image
+            valentineImage.src = gifSequence[gifIndex];
+            // ----------------------------------
+
+
+            // 1. Change the text on the "No" button
+            const noBtn = document.getElementById("no-btn");
+            const phraseIndex = Math.min(noClickCount, noPhrases.length - 1);
+            noBtn.innerText = noPhrases[phraseIndex];
+
+            // 2. Make the "Yes" button GROW bigger
+            const yesBtn = document.querySelector(".yes-btn");
+            const currentSize = 18 + (noClickCount * 20);
+            yesBtn.style.fontSize = currentSize + "px";
+            
+            if (currentSize > 150) {
+                 yesBtn.style.width = "100%";
+                 yesBtn.innerText = "JUST SAY YES!! ❤️";
+            }
+        }
+
+        function finishSurprise() {
+            goToScreen('success-page');
+            // Optional: You could add a confetti JS library call here
+        }
+    </script>
+</body>
+</html>
